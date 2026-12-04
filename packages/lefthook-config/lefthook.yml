@@ -1,0 +1,27 @@
+# Shared lefthook preset (@wtcrowe4/lefthook-config).
+#
+# Consumer lefthook.yml:
+#   extends:
+#     - node_modules/@wtcrowe4/lefthook-config/lefthook.yml
+#
+# Expects in the consumer: eslint + an eslint.config.*, a "typecheck" npm script,
+# @commitlint/cli + a commitlint.config.*. `npx --no` means "use the local
+# install, never download" so a missing tool fails loudly instead of fetching.
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: eslint
+      glob: "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"
+      run: npx --no -- eslint --max-warnings=0 --no-warn-ignored {staged_files}
+
+    # TypeScript checks a whole program, not single files, so this runs the
+    # project's typecheck script only when a TS file is staged.
+    - name: typecheck
+      glob: "*.{ts,tsx,mts,cts}"
+      run: npm run --silent --if-present typecheck
+
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: npx --no -- commitlint --edit {1}

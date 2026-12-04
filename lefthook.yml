@@ -1,0 +1,3 @@
+# Dogfood: devenv runs its own lefthook preset.
+extends:
+  - packages/lefthook-config/lefthook.yml
