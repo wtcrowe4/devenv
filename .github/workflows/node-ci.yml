@@ -1,0 +1,82 @@
+# Reusable Node.js CI: install -> lint -> typecheck -> build.
+#
+# Caller example:
+#   jobs:
+#     ci:
+#       uses: wtcrowe4/devenv/.github/workflows/node-ci.yml@<full-sha>
+#       permissions:
+#         contents: read
+name: node-ci
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: >-
+          Node.js version spec (e.g. "24", "24.x"). Empty = use .nvmrc in
+          working-directory if present, otherwise 24.
+        type: string
+        required: false
+        default: ""
+      working-directory:
+        description: Directory containing package.json / package-lock.json.
+        type: string
+        required: false
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: lint / typecheck / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Decide where the Node version comes from. Exactly one of the two
+      # outputs is non-empty; setup-node uses whichever is set.
+      - name: Resolve Node version
+        id: node
+        env:
+          INPUT_NODE_VERSION: ${{ inputs.node-version }}
+          WORKDIR: ${{ inputs.working-directory }}
+        working-directory: .
+        run: |
+          if [ -n "$INPUT_NODE_VERSION" ]; then
+            echo "version=$INPUT_NODE_VERSION" >> "$GITHUB_OUTPUT"
+            echo "Using node-version input: $INPUT_NODE_VERSION"
+          elif [ -f "$WORKDIR/.nvmrc" ]; then
+            echo "file=$WORKDIR/.nvmrc" >> "$GITHUB_OUTPUT"
+            echo "Using $WORKDIR/.nvmrc"
+          else
+            echo "version=24" >> "$GITHUB_OUTPUT"
+            echo "No input and no .nvmrc; defaulting to 24"
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.node.outputs.version }}
+          node-version-file: ${{ steps.node.outputs.file }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Typecheck
+        run: npm run typecheck --if-present
+
+      - name: Build
+        run: npm run build --if-present
