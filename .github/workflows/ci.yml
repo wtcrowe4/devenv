@@ -1,0 +1,22 @@
+# devenv's own Node CI: dogfoods the reusable node-ci workflow from this same
+# commit (a local `./` path always runs the version in the PR being tested).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    # `$/` self-repository syntax (GitHub, 2026-07) not adopted yet: unverified for
+    # job-level reusable workflows and in actionlint 1.7.12. Revisit later.
+    uses: ./.github/workflows/node-ci.yml # zizmor: ignore[self-repository]
+    permissions:
+      contents: read
