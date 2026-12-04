@@ -19,6 +19,14 @@ Each item lands as its own PR in the repo named in brackets.
 - [ ] [you] `[devenv]` Reusable `claude-review.yml` + `[thomascrowe]` caller + repo `CLAUDE.md` review rules
 - [ ] [setup] `[thomascrowe]` Ruleset on `main`: PR required, CI green, no force-push
 
+## Phase 1.5 — CI-gated deploys  `[thomascrowe]`, reusable job in devenv
+- [ ] [setup] Netlify: stop auto-builds on push (Build settings → "Stop builds"); create `NETLIFY_AUTH_TOKEN` + `NETLIFY_SITE_ID` secrets
+- [ ] [you] `[devenv]` Reusable `netlify-deploy.yml`: build once → upload artifact → `netlify deploy` the same artifact
+      (prod only after `node-ci` passes on `main`; preview deploy per PR with URL commented on the PR)
+- [ ] [setup] GitHub `production` environment (deploy history; optional required reviewer = Thomas)
+- [ ] [you] Lock `images.remotePatterns` to real image hosts (currently `**` = open image proxy on our quota)
+- Host stays Netlify for now; revisit Vercel / Cloudflare once server features (Phase 8) show real needs
+
 ## Phase 2 — Shared configs & local guardrails  `[devenv]` → consumed by thomascrowe
 - [ ] [you] Shareable ESLint flat config preset (+ typescript-eslint strictTypeChecked)
 - [ ] [you] lefthook preset: pre-commit lint/typecheck staged; commit-msg commitlint (Conventional Commits)
@@ -46,6 +54,15 @@ Each item lands as its own PR in the repo named in brackets.
 - [ ] [you] CI for devenv itself: shellcheck, PSScriptAnalyzer, bootstrap smoke test in clean Ubuntu container
 - [ ] `docs/adr/` decision records; gitleaks full-history scan before going public
 - [ ] "How I build" page on the portfolio: pipeline diagram, badges, real Lighthouse numbers
+
+## Phase 8 — Server-side features  `[thomascrowe]` (pick in order; each is its own PR)
+- [ ] [you] Contact form: Server Action + zod validation + Turnstile + rate limit → email/Discord webhook (warm-up)
+- [ ] [you] "How I build" live dashboard: server fetches GitHub Actions/PR stats + Lighthouse results, cached w/ revalidate
+- [ ] [you] Sawgrass 17 "hit the island" challenge: visitor shot → server re-simulates the physics (anti-cheat) →
+      Postgres leaderboard (Netlify DB / Neon free tier), GitHub OAuth sign-in, per-IP rate limit
+- [ ] [you] "Ask about my work" AI chat: Claude API (Haiku) via route handler, streaming, answers grounded in
+      resume/project content, hard monthly spend cap + rate limit (only non-$0 item — decide first)
+- [ ] Decide host after these exist: Netlify (stay) vs Vercel (best Next fidelity) vs Cloudflare (OpenNext, edge)
 
 ## Later (separate track)
 - [ ] Native Docker Engine in WSL Ubuntu; retire Docker Desktop WSL integration (removes dangling `_docker` completion)
