@@ -28,9 +28,11 @@ Each item lands as its own PR in the repo named in brackets.
 - Host stays Netlify for now; revisit Vercel / Cloudflare once server features (Phase 8) show real needs
 
 ## Phase 2 — Shared configs & local guardrails  `[devenv]` → consumed by thomascrowe
-- [ ] [you] Shareable ESLint flat config preset (+ typescript-eslint strictTypeChecked)
-- [ ] [you] lefthook preset: pre-commit lint/typecheck staged; commit-msg commitlint (Conventional Commits)
-- [ ] [you] Formatter ADR: Prettier vs Biome
+- [x] [you] Shareable ESLint flat config preset (+ typescript-eslint strictTypeChecked)
+- [x] [you] lefthook preset: pre-commit lint/typecheck staged; commit-msg commitlint (Conventional Commits)
+- [x] [you] Formatter ADR: Prettier vs Biome → [ADR 0001](adr/0001-formatter.md) proposes Prettier
+- [ ] [you] `@wtcrowe4/prettier-config` + lefthook format job (after ADR 0001 accepted)
+- [ ] [setup] Publish `@wtcrowe4/*` presets to npm (or fold into Phase 6 release-please)
 
 ## Phase 3 — Tests  `[thomascrowe]`, reusable job in devenv
 - [ ] [you] Vitest + Testing Library; coverage in CI
