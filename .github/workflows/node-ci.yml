@@ -1,4 +1,4 @@
-# Reusable Node.js CI: install -> lint -> typecheck -> build.
+# Reusable Node.js CI: install -> lint -> typecheck -> test -> build.
 #
 # Caller example:
 #   jobs:
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   ci:
-    name: lint / typecheck / build
+    name: lint / typecheck / test / build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -77,6 +77,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck --if-present
+
+      - name: Test
+        run: npm test --if-present
 
       - name: Build
         run: npm run build --if-present

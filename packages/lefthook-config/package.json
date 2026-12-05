@@ -1,0 +1,17 @@
+{
+  "name": "@wtcrowe4/lefthook-config",
+  "version": "0.1.0",
+  "description": "Shared lefthook preset: ESLint + typecheck on pre-commit, commitlint on commit-msg.",
+  "license": "MIT",
+  "files": [
+    "lefthook.yml"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wtcrowe4/devenv.git",
+    "directory": "packages/lefthook-config"
+  },
+  "peerDependencies": {
+    "lefthook": "^2.0.0"
+  }
+}
